@@ -106,67 +106,49 @@ def _svg_data_uri(name: str, color: str) -> str:
 def inject_luxury_css(active_tab: str) -> None:
     dock_rules = []
     tab_order = ["home", "withdraw", "transfer", "history", "security", "admin"]
-    for idx, t_key in enumerate(tab_order, start=1):
-        is_act = (t_key == active_tab)
+    # Thanh điều hướng viên thuốc nổi: mục thường chỉ có icon, mục đang mở hiện thêm tên
+    nav = ".stApp .st-key-zen_dock"
+    row = f'{nav} div[data-testid="stHorizontalBlock"]'
+    colors = [("#6e56f5", "#9b6cfa"), ("#e8590c", "#ff8a4c"), ("#2f6bea", "#5b9bff"),
+              ("#b7791f", "#eaa23a"), ("#0c8f6e", "#20bd91"), ("#d6397f", "#f56ba6")]
+    dock_rules.append(f"""
+@keyframes zenDockFloat {{ 50% {{ translate:0 -5px; }} }}
+@keyframes zenLabelIn {{ from {{ opacity:0; transform:translateX(-8px); }} }}
+{nav} {{ width:max-content !important; max-width:98vw !important; padding:8px 10px !important; border-radius:999px !important;
+    bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; animation:zenDockFloat 4.5s ease-in-out infinite;
+    box-shadow:0 24px 45px -14px rgba(84,56,224,.42), 0 8px 18px -8px rgba(34,26,62,.18), inset 0 1px 0 #fff !important; }}
+{row} {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:4px !important; align-items:center !important; }}
+{row} > div {{ flex:0 0 auto !important; width:auto !important; min-width:0 !important; }}
+{row} div[data-testid="stButton"] > button[data-testid] {{ display:flex !important; flex-direction:row !important; align-items:center !important;
+    justify-content:center !important; width:54px !important; min-height:50px !important; padding:0 !important; gap:0 !important;
+    border:0 !important; border-radius:999px !important; background:transparent !important; box-shadow:none !important;
+    transition:background .25s ease, transform .2s ease; }}
+{row} div[data-testid="stButton"] > button[data-testid]:hover {{ background:#f4f1ff !important; transform:translateY(-3px) !important; }}
+{row} button:focus-visible {{ outline:2px solid #7c5cfa !important; }}
+{row} > div, {row} > div div[data-testid="stElementContainer"], {row} > div div[data-testid="stButton"] {{ width:max-content !important; }}
+{row} button div {{ display:flex !important; align-items:center !important; margin:0 !important; padding:0 !important; min-width:0 !important; }}
+{row} button > * {{ flex:0 0 0 !important; width:0 !important; overflow:hidden !important; }}
+{row} button p {{ line-height:1 !important; font-size:0 !important; margin:0 !important; white-space:nowrap !important; }}
+{row} button::before {{ content:""; display:block; width:25px !important; min-width:25px !important; height:25px !important; margin:0 !important;
+    background-repeat:no-repeat; background-position:center; background-size:contain; }}
+@media (prefers-reduced-motion:reduce) {{ {nav}, {row} button p {{ animation:none !important; }} }}
+@media (max-width:480px) {{
+    {nav} {{ padding:6px !important; }} {row} {{ gap:0 !important; }}
+    {row} div[data-testid="stButton"] > button[data-testid] {{ width:43px !important; min-height:46px !important; }}
+    {row} button::before {{ width:22px !important; min-width:22px !important; height:22px !important; }}
+}}
+""")
+    for idx, (t_key, (dark, light)) in enumerate(zip(tab_order, colors), start=1):
+        is_act = t_key == active_tab
+        btn = f'{row} > div:nth-child({idx}) div[data-testid="stButton"] > button[data-testid]'
+        dock_rules.append(f'{btn}::before {{ background-image:{_svg_data_uri(t_key, "#ffffff" if is_act else dark)} !important; }}')
         if is_act:
-            bg_icon = _svg_data_uri(t_key, "#ffffff")
             dock_rules.append(f"""
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button {{
-    background: linear-gradient(135deg, #5c42e8 0%, #7c5cfa 100%) !important;
-    color: #ffffff !important;
-    font-weight: 600 !important;
-    padding: 0 20px !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    box-shadow: 0 10px 22px -8px rgba(92, 66, 232, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
-}}
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button::before {{
-    content: "";
-    display: inline-block;
-    width: 19px;
-    height: 19px;
-    min-width: 19px;
-    margin-right: 8px;
-    background-image: {bg_icon};
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    vertical-align: middle;
-}}
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button:hover {{
-    background: linear-gradient(135deg, #5037d6 0%, #6e4ef2 100%) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.24) !important;
-    transform: translateY(-1px) !important;
-}}""")
-        else:
-            bg_icon = _svg_data_uri(t_key, "#8a83a8")
-            bg_icon_hover = _svg_data_uri(t_key, "#5c42e8")
-            dock_rules.append(f"""
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button {{
-    padding: 0 !important;
-    min-width: 48px !important;
-}}
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button::before {{
-    content: "";
-    display: inline-block;
-    width: 21px;
-    height: 21px;
-    min-width: 21px;
-    margin-right: 0 !important;
-    background-image: {bg_icon};
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    vertical-align: middle;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}}
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button:hover::before {{
-    background-image: {bg_icon_hover};
-    transform: scale(1.08);
-}}
-.st-key-zen_dock div[data-testid="stHorizontalBlock"] > div:nth-child({idx}) button p {{
-    display: none !important;
-}}""")
+{btn}, {btn}:hover {{ width:auto !important; padding:0 20px 0 17px !important; gap:9px !important;
+    background:linear-gradient(135deg,{dark},{light}) !important; box-shadow:0 10px 20px -8px {dark} !important; }}
+{btn} > * {{ flex:0 0 auto !important; width:auto !important; overflow:visible !important; }}
+{btn} p {{ font-size:14px !important; font-weight:700 !important; color:#fff !important; animation:zenLabelIn .35s ease both; }}
+@media (max-width:480px) {{ {btn} {{ padding:0 12px !important; gap:6px !important; }} {btn} p {{ font-size:12px !important; }} }}""")
 
     css = f"""
 <style>
@@ -898,27 +880,25 @@ div.stDownloadButton > button:hover {{
     color: var(--zp-dark) !important;
 }}
 
-/* Thanh điều hướng floating pill — tinh gọn, icon nổi bật, tab đang chọn mở rộng nhãn */
+/* Thanh điều hướng dock nổi dạng viên thuốc kính sáng dưới cùng (chuẩn v3) */
 .st-key-zen_dock {{
     position: fixed !important;
-    bottom: 20px !important;
+    bottom: 16px !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 9999 !important;
-    width: min(94vw, 560px) !important;
-    padding: 7px 9px !important;
+    width: min(95vw, 840px) !important;
+    padding: 7px 10px !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    border: 1px solid rgba(255, 255, 255, 0.98) !important;
-    box-shadow: 0 20px 46px -12px rgba(84, 56, 224, 0.24), 0 4px 16px rgba(28, 22, 52, 0.08) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(234, 227, 252, 0.96) !important;
+    box-shadow: 0 20px 48px -18px rgba(110, 86, 245, 0.36), 0 4px 12px rgba(34, 26, 62, 0.06) !important;
     backdrop-filter: blur(22px) !important;
     -webkit-backdrop-filter: blur(22px) !important;
-    transition: box-shadow 0.25s ease !important;
 }}
 .st-key-zen_dock div[data-testid="stHorizontalBlock"] {{
     gap: 6px !important;
     align-items: center !important;
-    justify-content: space-between !important;
     flex-wrap: nowrap !important;
 }}
 .st-key-zen_dock div[data-testid="column"] {{
@@ -928,35 +908,33 @@ div.stDownloadButton > button:hover {{
 .st-key-zen_dock button {{
     width: 100% !important;
     border-radius: 999px !important;
-    height: 46px !important;
-    min-height: 46px !important;
-    font-size: 13.5px !important;
+    padding: 0.50rem 0.65rem !important;
+    font-size: 12.2px !important;
     font-weight: 600 !important;
-    letter-spacing: -0.01em !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow: hidden !important;
+    text-overflow: ellipsis !important;
     background: transparent !important;
     border: 1px solid transparent !important;
-    color: #8a83a8 !important;
+    color: var(--ink-2) !important;
     box-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    min-height: 40px !important;
 }}
 .st-key-zen_dock button p {{
     margin: 0 !important;
     white-space: nowrap !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
+    font-size: 12.2px !important;
     line-height: 1 !important;
 }}
 .st-key-zen_dock button:hover {{
-    background: rgba(110, 86, 245, 0.08) !important;
-    border-color: transparent !important;
-    color: #5c42e8 !important;
-    transform: translateY(-1px) !important;
+    background: #f5f1ff !important;
+    border-color: #dfd5ff !important;
+    color: var(--zp-dark) !important;
+    transform: none !important;
 }}
 {"".join(dock_rules)}
 
@@ -1083,17 +1061,14 @@ div.stDownloadButton > button:hover {{
     .zen-kpi-grid, .zen-kpi-grid-4, .zen-sec-grid {{
         grid-template-columns: 1fr !important;
     }}
-    .st-key-zen_dock {{
-        bottom: 12px !important;
-        width: calc(100vw - 20px) !important;
-        padding: 6px 7px !important;
-    }}
-    .st-key-zen_dock button {{
-        height: 42px !important;
-        min-height: 42px !important;
-    }}
     .st-key-zen_dock button p {{
-        font-size: 12px !important;
+        font-size: 10.5px !important;
+    }}
+    .st-key-zen_dock div[data-testid="stHorizontalBlock"] > div button::before {{
+        margin-right: 3px !important;
+        width: 13px !important;
+        height: 13px !important;
+        min-width: 13px !important;
     }}
     .zen-topbar {{
         flex-wrap: wrap;
@@ -1443,12 +1418,12 @@ div.stButton > button:not([kind="primary"]):hover {{
     box-shadow: 0 26px 52px -22px rgba(124, 92, 250, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
 }}
 
-/* Bottom floating dock — pure white capsule with vibrant active pill */
+/* Bottom floating dock — pure white pill with soft purple active tab */
 .st-key-zen_dock {{
-    background: rgba(255, 255, 255, 0.97) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid rgba(255, 255, 255, 1) !important;
-    border-radius: 999px !important;
-    box-shadow: 0 20px 46px -12px rgba(84, 56, 224, 0.24), 0 4px 16px rgba(28, 22, 52, 0.08) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 22px 50px -16px rgba(124, 92, 250, 0.34), 0 4px 16px rgba(34, 26, 62, 0.06) !important;
 }}
 
 /* Progress bar gradient */
@@ -1846,21 +1821,17 @@ def render_bottom_dock() -> None:
     items = [
         ("home", "Trang chủ"),
         ("withdraw", "Rút tiền"),
-        ("transfer", "Chuyển tiền"),
+        ("transfer", "Chuyển khoản"),
         ("history", "Lịch sử"),
         ("security", "Bảo mật"),
         ("admin", "Quản trị"),
     ]
-    active_tab = st.session_state.get("active_tab", "home")
-    col_weights = [2.35 if t_key == active_tab else 1.0 for t_key, _ in items]
     with st.container(key="zen_dock"):
-        cols = st.columns(col_weights)
+        cols = st.columns(len(items))
         for col, (t_key, label) in zip(cols, items):
-            is_act = (t_key == active_tab)
             with col:
                 st.button(
-                    label if is_act else "",
-                    help=None if is_act else label,
+                    label,
                     key=f"dock_btn_{t_key}",
                     on_click=_cb_nav,
                     args=(t_key,),
